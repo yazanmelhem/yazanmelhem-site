@@ -49,6 +49,9 @@ const img = v => {
   return "/" + raw.replace(/^\.?\//, "");
 };
 
+// صور المواقع الأخرى تُطلب بلا مُحيل: حبر يحجب صور JPG حين يأتي الطلب من موقع آخر
+const rp = u => /^https?:\/\//.test(u) ? ' referrerpolicy="no-referrer"' : "";
+
 const PLAY = '<span class="play" aria-hidden="true"></span>';
 
 if (!existsSync(at("./template.html"))) throw new Error("القالب template.html غير موجود في جذر المستودع.");
@@ -79,7 +82,7 @@ function render(lang) {
     const id = ytid(v.id || v.url);
     const c = img(v.cover);
     const pic = c
-      ? `<img src="${e(c)}" alt="" loading="lazy" decoding="async">`
+      ? `<img src="${e(c)}" alt=""${rp(c)} loading="lazy" decoding="async">`
       : `<img src="https://i.ytimg.com/vi/${e(id)}/${big ? "maxresdefault" : "hqdefault"}.jpg" alt="" loading="lazy" decoding="async"${big ? ` onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${e(id)}/hqdefault.jpg'"` : ""}>`;
     return `<button class="cover" type="button" data-id="${e(id)}" data-title="${bi(v.ar, v.en)}">${pic}${PLAY}${dur}${label}</button>`;
   };
@@ -115,7 +118,7 @@ function render(lang) {
     const t = img(w.image);
     return `
 <a class="witem" href="${e(w.u)}" target="_blank" rel="noopener">
-  ${t ? `<img src="${e(t)}" alt="" loading="lazy" decoding="async">` : `<span class="ph"></span>`}
+  ${t ? `<img src="${e(t)}" alt=""${rp(t)} loading="lazy" decoding="async">` : `<span class="ph"></span>`}
   <span class="wtext">
     <span class="wtitle">${bi(w.ar, w.en)}</span>
     <span class="wsrc"><b>${bi(w.srcAr || "حبر", w.srcEn || "7iber")}</b> · ${bi(w.kAr, w.kEn)}</span>
@@ -151,7 +154,7 @@ function render(lang) {
 
   // ───────── من الميدان ─────────
   const FIELD = field.filter(f => img(f.image)).map(f => `
-<figure><img src="${e(img(f.image))}" alt="${bi(f.ar, f.en)}" loading="lazy" decoding="async"><figcaption>${bi(f.ar, f.en)}</figcaption></figure>`).join("");
+<figure><img src="${e(img(f.image))}" alt="${bi(f.ar, f.en)}"${rp(img(f.image))} loading="lazy" decoding="async"><figcaption>${bi(f.ar, f.en)}</figcaption></figure>`).join("");
   const FIELD_SECTION = FIELD ? `
 <section id="field" class="field"><div class="wrap">
   <h2>${bi("من الميدان", "From the field")}</h2>
@@ -169,7 +172,7 @@ function render(lang) {
     const tr = String(pr.trailer || "").trim();
     const pimg = img(pr.image);
     const media = tr ? cover({ id: tr, ar: pr.titleAr, en: pr.titleEn, cover: pr.image }, true)
-      : pimg ? `<div class="cover"><img src="${e(pimg)}" alt="" loading="lazy" decoding="async"></div>` : "";
+      : pimg ? `<div class="cover"><img src="${e(pimg)}" alt=""${rp(pimg)} loading="lazy" decoding="async"></div>` : "";
     PROJECT = `
 <section id="project" class="project sand"><div class="wrap">
   <p class="eyebrow">${bi("قيد الإنتاج", "In production")}${pr.statusAr ? ` · ${bi(pr.statusAr, pr.statusEn)}` : ""}</p>
@@ -241,7 +244,7 @@ function render(lang) {
     HERO_CAPTION: site.heroCaptionAr ? `<p class="cap">${bi(site.heroCaptionAr, site.heroCaptionEn)}</p>` : "",
     PORTRAIT: portrait ? `<img class="portrait" src="${e(portrait)}" alt="${e(name)}" loading="lazy" decoding="async">` : "",
     EMAIL: e(site.email), AUTHOR_URL: e(site.authorUrl), CV_URL: e(site.cvUrl), YEAR: e(site.year),
-    OG_IMAGE: e(site.ogImage || "/media/og.png"),
+    OG_IMAGE: e(site.ogImage || "/media/og.jpg"),
     FONT_HEAD,
     FONT_FAMILY: `"${fontName}",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif`,
     CLIENTS, SERVICES, PROJECT, FEATURED, FILMS, FILMS_MORE, WRITING, OTHERS, FIELD_SECTION, LINKS,
