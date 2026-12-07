@@ -1,6 +1,6 @@
 # إعدادات لوحة التحرير (Pages CMS) — app.pagescms.org
 media:
-  input: media
+  input: public/media
   output: /media
   categories: [image]
 
@@ -8,7 +8,7 @@ content:
   - name: services
     label: الخدمات
     type: file
-    path: services.json
+    path: content/services.json
     format: json
     list:
       collapsible:
@@ -44,7 +44,7 @@ content:
   - name: videos
     label: أعمال مرئية
     type: file
-    path: videos.json
+    path: content/videos.json
     format: json
     list:
       collapsible:
@@ -95,7 +95,7 @@ content:
   - name: writing
     label: مواد مكتوبة
     type: file
-    path: writing.json
+    path: content/writing.json
     format: json
     list:
       collapsible:
@@ -140,7 +140,7 @@ content:
   - name: others
     label: بودكاست وتلفزيون
     type: file
-    path: others.json
+    path: content/others.json
     format: json
     list:
       collapsible:
@@ -161,7 +161,7 @@ content:
   - name: field
     label: من الميدان (صور)
     type: file
-    path: field.json
+    path: content/field.json
     format: json
     list:
       collapsible:
@@ -175,7 +175,7 @@ content:
   - name: archive
     label: الأرشيف الكامل
     type: file
-    path: archive.json
+    path: content/archive.json
     format: json
     list:
       collapsible:
@@ -217,7 +217,7 @@ content:
   - name: site
     label: نصوص الصفحة
     type: file
-    path: site.json
+    path: content/site.json
     format: json
     fields:
       - name: nameAr

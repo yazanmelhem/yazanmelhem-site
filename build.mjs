@@ -1,7 +1,7 @@
 // بناء الموقع: يدمج ملفات المحتوى مع القالب وينتج dist/ الجاهز للنشر.
 // ينتج صفحتين مستقلتين: العربية في / والإنجليزية في /en/.
 // بلا أي اعتماديات — يكفي Node.
-import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, rmSync } from "node:fs";
 
 const at = p => new URL(p, import.meta.url);
 const ORIGIN = "https://yazanmelhem.com";
@@ -11,18 +11,18 @@ const read = (p, what, fallback) => {
   try {
     return JSON.parse(readFileSync(at(p), "utf8"));
   } catch (err) {
-    if (err.code === "ENOENT") throw new Error(`ملف ${what} غير موجود: ${p} — تأكد أنه مرفوع في جذر المستودع.`);
+    if (err.code === "ENOENT") throw new Error(`ملف ${what} غير موجود: ${p} — تأكد أنه موجود في مجلد content/.`);
     throw new Error(`خطأ في قراءة ${p} (${what}): ${err.message}\nغالبًا فاصلة أو قوس ناقص. تراجَع عن آخر تعديل في GitHub.`);
   }
 };
 
-const site     = read("./site.json",     "نصوص الصفحة");
-const videos   = read("./videos.json",   "الأعمال المرئية");
-const writing  = read("./writing.json",  "المواد المكتوبة");
-const archive  = read("./archive.json",  "الأرشيف");
-const services = read("./services.json", "الخدمات", []);
-const others   = read("./others.json",   "أعمال لجهات أخرى", []);
-const field    = read("./field.json",    "صور من الميدان", []);
+const site     = read("./content/site.json",     "نصوص الصفحة");
+const videos   = read("./content/videos.json",   "الأعمال المرئية");
+const writing  = read("./content/writing.json",  "المواد المكتوبة");
+const archive  = read("./content/archive.json",  "الأرشيف");
+const services = read("./content/services.json", "الخدمات", []);
+const others   = read("./content/others.json",   "أعمال لجهات أخرى", []);
+const field    = read("./content/field.json",    "صور من الميدان", []);
 
 // تهريب الحروف الخاصة حتى لا يكسر عنوانٌ فيه < أو & بنية الصفحة
 const e = s => String(s ?? "")
@@ -54,9 +54,9 @@ const rp = u => /^https?:\/\//.test(u) ? ' referrerpolicy="no-referrer"' : "";
 
 const PLAY = '<span class="play" aria-hidden="true"></span>';
 
-if (!existsSync(at("./template.html"))) throw new Error("القالب template.html غير موجود في جذر المستودع.");
-const template = readFileSync(at("./template.html"), "utf8");
-const faces = existsSync(at("./fonts/faces.css")) ? readFileSync(at("./fonts/faces.css"), "utf8") : "";
+if (!existsSync(at("./src/template.html"))) throw new Error("القالب src/template.html غير موجود.");
+const template = readFileSync(at("./src/template.html"), "utf8");
+const faces = existsSync(at("./public/fonts/faces.css")) ? readFileSync(at("./public/fonts/faces.css"), "utf8") : "";
 
 const GOOGLE_FONTS = {
   "Noto Kufi Arabic": "Noto+Kufi+Arabic:wght@400;600;700",
@@ -298,13 +298,12 @@ function render(lang) {
 }
 
 const out = at("./dist/");
+rmSync(out, { recursive: true, force: true });
 mkdirSync(new URL("./en/", out), { recursive: true });
 writeFileSync(new URL("./index.html", out), render("ar"));
 writeFileSync(new URL("./en/index.html", out), render("en"));
 
-for (const f of ["robots.txt", "sitemap.xml", "_headers"])
-  if (existsSync(at("./" + f))) cpSync(at("./" + f), new URL("./" + f, out));
-for (const d of ["media", "fonts"])
-  if (existsSync(at(`./${d}/`))) cpSync(at(`./${d}/`), new URL(`./${d}/`, out), { recursive: true });
+// كل ما في public/ يُنسخ كما هو: الصور والخطوط وrobots وsitemap وترويسات الخادم
+if (existsSync(at("./public/"))) cpSync(at("./public/"), out, { recursive: true });
 
 console.log(`✓ dist/ (ar + en) — ${services.length} خدمات، ${videos.length} فيديو، ${writing.length} مادة مكتوبة، ${others.length} أعمال أخرى، ${field.length} صور`);
