@@ -68,6 +68,7 @@ nav.main .langbtn:hover{border-color:var(--ink)}
 .role .r2{display:block;color:var(--muted);font-weight:400;font-size:.72em;margin-top:4px}
 .lede{max-width:740px;font-size:clamp(16px,1.35vw,18.5px);line-height:1.85;color:var(--muted);margin:16px 0 0}
 .hcta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;padding-bottom:68px}
+.hcta:empty{margin-top:0}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;font:600 15.5px var(--f);text-decoration:none;background:none;color:var(--ink);border:1px solid var(--line);cursor:pointer;transition:border-color .15s,background .15s}
 .btn:hover{border-color:var(--ink)}
@@ -266,7 +267,6 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:13.5px;col
   </div>
 </div>
 
-{{PROJECT}}
 
 <section id="works" class="works"><div class="wrap">
   <h2><span class="ar">الأعمال</span><span class="en">Work</span></h2>
@@ -309,6 +309,8 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:13.5px;col
     </div>
   </div>
 </div></section>
+
+{{PROJECT}}
 
 {{FIELD_SECTION}}
 
